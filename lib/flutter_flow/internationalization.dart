@@ -34,14 +34,21 @@ class FFLocalizations {
       ? languages().indexOf(languageCode)
       : 0;
 
-  String getText(String key) =>
-      (kTranslationsMap[key] ?? {})[locale.toString()] ?? '';
+  String getText(String key) {
+    final texts = kTranslationsMap[key] ?? {};
+    return _orEnglish(texts[locale.toString()], texts['en']);
+  }
 
   String getVariableText({
     String? enText = '',
     String? arText = '',
   }) =>
-      [enText, arText][languageIndex] ?? '';
+      _orEnglish([enText, arText][languageIndex], enText);
+
+  /// A label with no text in the current language shows the English text
+  /// rather than nothing. Many labels have no Arabic translation yet.
+  static String _orEnglish(String? text, String? english) =>
+      text == null || text.trim().isEmpty ? english ?? '' : text;
 
   static const Set<String> _languagesWithShortCode = {
     'ar',

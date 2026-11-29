@@ -297,7 +297,7 @@ class _AppUpdaterPopupAndroidWidgetState
                                 child: FFButtonWidget(
                                   onPressed: () async {
                                     await launchURL(
-                                        'https://play.google.com/store/apps/details?id=');
+                                        'https://play.google.com/store/apps/details?id=com.azya.app');
                                   },
                                   text: FFLocalizations.of(context).getText(
                                     'g7dkyjha' /* Update */,
