@@ -9,6 +9,7 @@ import '/azyaa_group_a/home/components/product_listview/product_listview_widget.
 import '/azyaa_group_a/home/components/product_sort/product_sort_widget.dart';
 import '/azyaa_group_b/update_notifier/app_update_checker/app_update_checker_widget.dart';
 import '/backend/backend.dart';
+import '/backend/filter/product_sort.dart';
 import '/backend/inventory/stock_service.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -358,7 +359,7 @@ class _ProductListWidgetState extends State<ProductListWidget> {
                                                                   0.0),
                                                       child: Builder(
                                                         builder: (context) {
-                                                          final allProductList = _model.pager.window(productList1ProductsRecordList
+                                                          final allProductList = _model.pager.window(azyFlaggedFirst(productList1ProductsRecordList
                                                               .where((e) => (FFAppState().UserFilter.filterStatus == 'set') &&
                                                                       (FFAppState().UserFilter.productId.length >
                                                                           0)
@@ -369,20 +370,12 @@ class _ProductListWidgetState extends State<ProductListWidget> {
                                                                               .productId) ==
                                                                       true)
                                                                   : true)
-                                                              .toList()
-                                                              .sortedList(
-                                                                  keyOf: (e) => FFAppState()
-                                                                              .UserFilter
-                                                                              .isSortPopular ==
+                                                              .toList(),
+                                                                  (e) => FFAppState().UserFilter.isSortPopular ==
                                                                           true
-                                                                      ? e.productMarketing
-                                                                          .isPopularProduct
-                                                                          .toString()
+                                                                      ? e.productMarketing.isPopularProduct
                                                                       : e.productMarketing
-                                                                          .isRecommendedProduct
-                                                                          .toString(),
-                                                                  desc: false)
-                                                              .toList());
+                                                                          .isRecommendedProduct));
                                                           if (allProductList
                                                               .isEmpty) {
                                                             return Center(
@@ -871,7 +864,7 @@ class _ProductListWidgetState extends State<ProductListWidget> {
                                                                   16.0),
                                                       child: Builder(
                                                         builder: (context) {
-                                                          final productList = _model.pager.window(productList1ProductsRecordList
+                                                          final productList = _model.pager.window(azyFlaggedFirst(productList1ProductsRecordList
                                                               .where((e) => (FFAppState().UserFilter.filterStatus == 'set') &&
                                                                       (FFAppState().UserFilter.productId.length >
                                                                           0)
@@ -882,20 +875,12 @@ class _ProductListWidgetState extends State<ProductListWidget> {
                                                                               .productId) ==
                                                                       true)
                                                                   : true)
-                                                              .toList()
-                                                              .sortedList(
-                                                                  keyOf: (e) => FFAppState()
-                                                                              .UserFilter
-                                                                              .isSortPopular ==
+                                                              .toList(),
+                                                                  (e) => FFAppState().UserFilter.isSortPopular ==
                                                                           true
-                                                                      ? e.productMarketing
-                                                                          .isPopularProduct
-                                                                          .toString()
+                                                                      ? e.productMarketing.isPopularProduct
                                                                       : e.productMarketing
-                                                                          .isRecommendedProduct
-                                                                          .toString(),
-                                                                  desc: false)
-                                                              .toList());
+                                                                          .isRecommendedProduct));
                                                           if (productList
                                                               .isEmpty) {
                                                             return EmptyWidget(

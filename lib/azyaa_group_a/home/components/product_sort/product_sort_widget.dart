@@ -1,3 +1,4 @@
+import '/backend/filter/product_sort.dart';
 import '/flutter_flow/flutter_flow_choice_chips.dart';
 import '/flutter_flow/flutter_flow_radio_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -43,6 +44,24 @@ class _ProductSortWidgetState extends State<ProductSortWidget> {
   @override
   Widget build(BuildContext context) {
     context.watch<FFAppState>();
+
+    final sortOptions = [
+      FFLocalizations.of(context).getText(
+        'k92i3yza' /* Newer */,
+      ),
+      FFLocalizations.of(context).getText(
+        '2hab1bwp' /* Popular */,
+      ),
+      FFLocalizations.of(context).getText(
+        '7cfybex4' /* Recommended */,
+      ),
+      FFLocalizations.of(context).getText(
+        'obv8tjsy' /* Price - Low to High */,
+      ),
+      FFLocalizations.of(context).getText(
+        '8jgcxq4h' /* Price - High to Low */,
+      )
+    ];
 
     return Container(
       width: MediaQuery.sizeOf(context).width * 1.0,
@@ -160,23 +179,7 @@ class _ProductSortWidgetState extends State<ProductSortWidget> {
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
             child: FlutterFlowRadioButton(
-              options: [
-                FFLocalizations.of(context).getText(
-                  'k92i3yza' /* Newer */,
-                ),
-                FFLocalizations.of(context).getText(
-                  '2hab1bwp' /* Popular */,
-                ),
-                FFLocalizations.of(context).getText(
-                  '7cfybex4' /* Recommended */,
-                ),
-                FFLocalizations.of(context).getText(
-                  'obv8tjsy' /* Price - Low to High */,
-                ),
-                FFLocalizations.of(context).getText(
-                  '8jgcxq4h' /* Price - High to Low */,
-                )
-              ].toList(),
+              options: sortOptions,
               onChanged: (val) async {
                 safeSetState(() {});
                 unawaited(
@@ -194,85 +197,56 @@ class _ProductSortWidgetState extends State<ProductSortWidget> {
                     ..isSortHtoL = null,
                 );
                 FFAppState().update(() {});
-                if ((_model.radioButtonValue == 'Newer') &&
-                    (_model.radioButtonValue == 'أحدث')) {
-                  FFAppState().updateUserFilterStruct(
-                    (e) => e
-                      ..sortStatus = null
-                      ..isSortNewer = true,
-                  );
-                  FFAppState().update(() {});
-                } else {
-                  if ((_model.radioButtonValue == 'Popular') &&
-                      (_model.radioButtonValue == 'شائع')) {
+                // The labels are translated, so the choice is read from the
+                // option's position, not its text.
+                switch (azySortChoiceFor(val, sortOptions)) {
+                  case AzySortChoice.newer:
+                    FFAppState().updateUserFilterStruct(
+                      (e) => e
+                        ..sortStatus = null
+                        ..isSortNewer = true,
+                    );
+                    FFAppState().update(() {});
+                  case AzySortChoice.popular:
                     FFAppState().updateUserFilterStruct(
                       (e) => e
                         ..sortStatus = 'set'
                         ..isSortPopular = true,
                     );
                     FFAppState().update(() {});
-                  } else {
-                    if ((_model.radioButtonValue == 'Recommended') &&
-                        (_model.radioButtonValue == 'مُستَحسَن')) {
-                      FFAppState().updateUserFilterStruct(
-                        (e) => e
-                          ..sortStatus = 'set'
-                          ..isSortRecommended = true,
-                      );
-                      FFAppState().update(() {});
-                    } else {
-                      if ((_model.radioButtonValue == 'Price - Low to High') &&
-                          (_model.radioButtonValue ==
-                              'السعر - من الأقل إلى الأعلى')) {
-                        FFAppState().updateUserFilterStruct(
-                          (e) => e
-                            ..sortStatus = 'set'
-                            ..isSortLtoH = true,
-                        );
-                        FFAppState().update(() {});
-                      } else {
-                        if ((_model.radioButtonValue ==
-                                'Price - High to Low') &&
-                            (_model.radioButtonValue ==
-                                'السعر - من الأعلى إلى الأدنى')) {
-                          FFAppState().updateUserFilterStruct(
-                            (e) => e
-                              ..sortStatus = 'set'
-                              ..isSortHtoL = true,
-                          );
-                          FFAppState().update(() {});
-                        }
-                      }
-                    }
-                  }
+                  case AzySortChoice.recommended:
+                    FFAppState().updateUserFilterStruct(
+                      (e) => e
+                        ..sortStatus = 'set'
+                        ..isSortRecommended = true,
+                    );
+                    FFAppState().update(() {});
+                  case AzySortChoice.priceLowToHigh:
+                    FFAppState().updateUserFilterStruct(
+                      (e) => e
+                        ..sortStatus = 'set'
+                        ..isSortLtoH = true,
+                    );
+                    FFAppState().update(() {});
+                  case AzySortChoice.priceHighToLow:
+                    FFAppState().updateUserFilterStruct(
+                      (e) => e
+                        ..sortStatus = 'set'
+                        ..isSortHtoL = true,
+                    );
+                    FFAppState().update(() {});
+                  case null:
+                    break;
                 }
               },
               controller: _model.radioButtonValueController ??=
-                  FormFieldController<String>(
-                      FFAppState().UserFilter.sortStatus == 'set'
-                          ? () {
-                              if (FFAppState().UserFilter.isSortPopular ==
-                                  true) {
-                                return 'Popular';
-                              } else if (FFAppState()
-                                      .UserFilter
-                                      .isSortRecommended ==
-                                  true) {
-                                return 'Recommended';
-                              } else if (FFAppState().UserFilter.isSortLtoH ==
-                                  true) {
-                                return 'Price - Low to High';
-                              } else if (FFAppState().UserFilter.isSortHtoL ==
-                                  true) {
-                                return 'Price - High to Low';
-                              } else {
-                                return 'Newer';
-                              }
-                            }()
-                          : FFLocalizations.of(context).getVariableText(
-                              enText: 'Newer',
-                              arText: 'الأحدث',
-                            )),
+                  FormFieldController<String>(sortOptions[azySortChoiceOf(
+                    sortSet: FFAppState().UserFilter.sortStatus == 'set',
+                    popular: FFAppState().UserFilter.isSortPopular,
+                    recommended: FFAppState().UserFilter.isSortRecommended,
+                    lowToHigh: FFAppState().UserFilter.isSortLtoH,
+                    highToLow: FFAppState().UserFilter.isSortHtoL,
+                  ).index]),
               optionHeight: 32.0,
               textStyle: FlutterFlowTheme.of(context).labelMedium.override(
                     fontFamily: 'almarai',
