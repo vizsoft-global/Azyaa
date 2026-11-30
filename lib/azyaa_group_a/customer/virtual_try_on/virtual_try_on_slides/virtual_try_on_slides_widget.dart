@@ -164,11 +164,20 @@ class _VirtualTryOnSlidesWidgetState extends State<VirtualTryOnSlidesWidget> {
                                   Expanded(
                                     child: Builder(
                                       builder: (context) {
+                                        // Only finished try-ons: waiting,
+                                        // failed and deleted ones have no
+                                        // picture to show.
                                         final imageList =
                                             containerTryonRequestsRecordList
+                                                .where((e) =>
+                                                    e.status == 'completed')
                                                 .toList();
+                                        if (imageList.isEmpty) {
+                                          return const SizedBox.shrink();
+                                        }
 
                                         return FlutterFlowSwipeableStack(
+                                          key: ValueKey(imageList.length),
                                           onSwipeFn: (imageListIndex) {},
                                           onLeftSwipe: (imageListIndex) {},
                                           onRightSwipe: (imageListIndex) {},

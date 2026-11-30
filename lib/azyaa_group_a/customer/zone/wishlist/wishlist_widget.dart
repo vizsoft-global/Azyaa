@@ -1,4 +1,5 @@
 import '/custom_code/widgets/azy_scroll_refresh.dart';
+import '/custom_code/widgets/tryon_widgets.dart';
 import '/backend/inventory/stock_service.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/azyaa_group_a/customer/zone/user_initial/user_initial_widget.dart';
@@ -532,7 +533,9 @@ class _WishlistWidgetState extends State<WishlistWidget>
                                                                               ? productGridProductsRecordList.first
                                                                               : null;
 
-                                                                          return ProductGridWidget(
+                                                                          return TryonPreviewBadge(
+                                                                            productRef: productGridProductsRecord?.reference,
+                                                                            child: ProductGridWidget(
                                                                             key:
                                                                                 Key('Keywxx_${allWishlist1Index}_of_${allWishlist1.length}'),
                                                                             product:
@@ -543,6 +546,7 @@ class _WishlistWidgetState extends State<WishlistWidget>
                                                                                 'wishlist',
                                                                             wishlistDatatype:
                                                                                 allWishlist1Item,
+                                                                            ),
                                                                           );
                                                                         },
                                                                       ),
@@ -738,11 +742,14 @@ class _WishlistWidgetState extends State<WishlistWidget>
                                                                               ? productGridProductsRecordList.first
                                                                               : null;
 
-                                                                          return ProductGridWidget(
+                                                                          return TryonPreviewBadge(
+                                                                            productRef: productGridProductsRecord?.reference,
+                                                                            child: ProductGridWidget(
                                                                             key:
                                                                                 Key('Keyj5s_${allWishlist1Index}_of_${allWishlist1.length}'),
                                                                             product:
                                                                                 productGridProductsRecord,
+                                                                            ),
                                                                           );
                                                                         },
                                                                       ),
@@ -1239,7 +1246,9 @@ class _WishlistWidgetState extends State<WishlistWidget>
                                                               .first
                                                           : null;
 
-                                                  return ProductGridWidget(
+                                                  return TryonPreviewBadge(
+                                                    productRef: productGridProductsRecord?.reference,
+                                                    child: ProductGridWidget(
                                                     key: Key(
                                                         'Keyo03_${allWishlist1Index}_of_${allWishlist1.length}'),
                                                     product:
@@ -1249,6 +1258,7 @@ class _WishlistWidgetState extends State<WishlistWidget>
                                                         'wishlist',
                                                     wishlistDatatype:
                                                         allWishlist1Item,
+                                                    ),
                                                   );
                                                 },
                                               ),

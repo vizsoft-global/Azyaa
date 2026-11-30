@@ -1,9 +1,10 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/azyaa_group_a/home/components/blank_loading/blank_loading_widget.dart';
 import '/azyaa_group_a/home/components/product_listview/product_listview_widget.dart';
-import '/backend/api_requests/api_calls.dart';
 import '/backend/backend.dart';
 import '/backend/firebase_storage/storage.dart';
+import '/backend/virtual_try_on/tryon_service.dart';
+import '/custom_code/widgets/tryon_widgets.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -33,6 +34,11 @@ class VTOFinalWidget extends StatefulWidget {
 class _VTOFinalWidgetState extends State<VTOFinalWidget> {
   late VTOFinalModel _model;
 
+  // Try-on settings a customer may see (credit cost, on/off, previews).
+  TryonPublicSettings _tryonSettings = const TryonPublicSettings();
+  // The request being watched once the customer pressed Try on.
+  Stream<TryonRequestSnapshot>? _tryonStream;
+
   @override
   void setState(VoidCallback callback) {
     super.setState(callback);
@@ -49,6 +55,10 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
       _model.outfitImage =
           widget.product?.productInfo.galleryImage.firstOrNull;
       safeSetState(() {});
+    });
+
+    loadPublicSettings().then((settings) {
+      if (mounted) safeSetState(() => _tryonSettings = settings);
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -831,6 +841,11 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                                 ],
                               ),
                             ),
+                          if (_tryonSettings.wishlistPreviewEnabled)
+                            const TryonAutoPreviewSwitch(offered: true),
+                          if (!_tryonSettings.enabled)
+                            const TryonDisabledNotice()
+                          else
                           Padding(
                             padding: const EdgeInsetsDirectional.fromSTEB(
                                 16.0, 16.0, 16.0, 0.0),
@@ -902,98 +917,35 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                                   if (_shouldSetState) safeSetState(() {});
                                   return;
                                 }
-                                _model.userVtoMainapiResult =
-                                    await VirtualTryOnGroup.mainCall.call(
-                                  personUrl: _model.personImage,
-                                  outfitUrl: _model.outfitImage,
-                                  prompt:
-                                      '[{\\\"type\\\":\\\"text\\\",\\\"key\\\":\\\"prompt\\\",\\\"value\\\":\\\"professional portrait, high quality, retain the same colors of outfit correctly.Also keep the posture of the person as it is don\'t change according to outfit image\\\"}]',
-                                  resolution: 'high',
-                                  numImages: 1,
-                                );
-
-                                _shouldSetState = true;
-                                if ((_model.userVtoMainapiResult?.succeeded ??
-                                    true)) {
-                                  var tryonRequestsRecordReference =
-                                      TryonRequestsRecord.collection.doc();
-                                  await tryonRequestsRecordReference
-                                      .set(createTryonRequestsRecordData(
-                                    id: VirtualTryOnGroup.mainCall.id(
-                                      (_model.userVtoMainapiResult?.jsonBody ??
-                                          ''),
-                                    ),
-                                    createdAt: getCurrentTimestamp,
-                                    userId: currentUserUid,
-                                    status: 'pending',
-                                    productRef: widget.product?.reference,
-                                    personImage: _model.personImage,
-                                    outfitImage: _model.outfitImage,
-                                  ));
-                                  _model.createdVtoDocument =
-                                      TryonRequestsRecord.getDocumentFromData(
-                                          createTryonRequestsRecordData(
-                                            id: VirtualTryOnGroup.mainCall.id(
-                                              (_model.userVtoMainapiResult
-                                                      ?.jsonBody ??
-                                                  ''),
-                                            ),
-                                            createdAt: getCurrentTimestamp,
-                                            userId: currentUserUid,
-                                            status: 'pending',
-                                            productRef:
-                                                widget.product?.reference,
-                                            personImage: _model.personImage,
-                                            outfitImage: _model.outfitImage,
-                                          ),
-                                          tryonRequestsRecordReference);
-                                  _shouldSetState = true;
-
-                                  await currentUserReference!
-                                      .update(createUsersRecordData(
-                                    userVto: createUserVirtualtryonStruct(
-                                      updatedAt: getCurrentTimestamp,
-                                      fieldValues: {
-                                        'user_vto_credit_points':
-                                            FieldValue.increment(-(1)),
-                                        'user_vto_history':
-                                            FieldValue.arrayUnion([
-                                          VirtualTryOnGroup.mainCall.id(
-                                            (_model.userVtoMainapiResult
-                                                    ?.jsonBody ??
-                                                ''),
-                                          )
-                                        ]),
-                                      },
-                                      clearUnsetFields: false,
-                                    ),
-                                  ));
-                                  _model.processesStatus = 'Show';
-                                  _model.vtoID = VirtualTryOnGroup.mainCall.id(
-                                    (_model.userVtoMainapiResult?.jsonBody ??
-                                        ''),
+                                // The back office reserves the credits, writes the
+                                // request and runs it. The app only asks and watches.
+                                try {
+                                  final created = await createTryonRequest(
+                                    personImageUrl: _model.personImage ?? '',
+                                    outfitImageUrl: _model.outfitImage ?? '',
+                                    productRefId: widget.product?.reference.id ?? '',
                                   );
+                                  _model.vtoID = created.requestId;
+                                  _tryonStream = watchTryonRequest(created.requestId);
+                                  _model.processesStatus = 'Show';
                                   safeSetState(() {});
-                                } else {
+                                } on TryonRefusal catch (e) {
+                                  if (!context.mounted) return;
                                   await showDialog(
                                     context: context,
                                     builder: (alertDialogContext) {
                                       return WebViewAware(
                                         child: AlertDialog(
-                                          content: Text(
-                                              FFLocalizations.of(context)
-                                                  .getVariableText(
-                                            enText: 'API error',
-                                            arText:
-                                                'خطأ في واجهة برمجة التطبيقات',
+                                          content: Text(tryonErrorText(
+                                            e.code,
+                                            FFLocalizations.of(context).languageCode,
                                           )),
                                           actions: [
                                             TextButton(
-                                              onPressed: () => Navigator.pop(
-                                                  alertDialogContext),
+                                              onPressed: () =>
+                                                  Navigator.pop(alertDialogContext),
                                               child: Text(
-                                                  FFLocalizations.of(context)
-                                                      .getVariableText(
+                                                  FFLocalizations.of(context).getVariableText(
                                                 enText: 'Ok',
                                                 arText: 'نعم',
                                               )),
@@ -1004,17 +956,15 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                                     },
                                   );
                                 }
-
-                                if (_shouldSetState) safeSetState(() {});
                               },
                               text:
                                   '${FFLocalizations.of(context).getVariableText(
                                 enText: 'Try on',
                                 arText: 'جرب',
-                              )}${FFLocalizations.of(context).getVariableText(
-                                enText: ' (-1 credit)',
-                                arText: '(-1 رصيد)',
-                              )}',
+                                )}${tryonCreditHintText(
+                                  _tryonSettings.creditCostHint,
+                                  FFLocalizations.of(context).languageCode,
+                                )}',
                               options: FFButtonOptions(
                                 width: MediaQuery.sizeOf(context).width * 1.0,
                                 height: 48.0,
@@ -1044,38 +994,35 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                     ),
                   ),
                 if (_model.processesStatus == 'Show')
-                  StreamBuilder<List<TryonRequestsRecord>>(
-                    stream: queryTryonRequestsRecord(
-                      queryBuilder: (tryonRequestsRecord) => tryonRequestsRecord
-                          .where(
-                            'id',
-                            isEqualTo: _model.vtoID,
-                          )
-                          .where(
-                            'status',
-                            isEqualTo: 'pending',
-                          ),
-                      singleRecord: true,
-                    ),
+                  StreamBuilder<TryonRequestSnapshot>(
+                    stream: _tryonStream,
                     builder: (context, snapshot) {
-                      // Customize what your widget looks like when it's loading.
-                      if (!snapshot.hasData) {
+                      if (snapshot.hasError) {
+                        return TryonFailedView(
+                          errorCode: 'unknown',
+                          onClose: () => Navigator.pop(context),
+                        );
+                      }
+                      final tryonRequest = snapshot.data;
+                      if (tryonRequest == null) {
                         return Container(
                           width: MediaQuery.sizeOf(context).width * 0.0,
                           height: 0.0,
                           child: const BlankLoadingWidget(),
                         );
                       }
-                      List<TryonRequestsRecord>
-                          processesTryonRequestsRecordList = snapshot.data!;
-                      // Return an empty Container when the item does not exist.
-                      if (snapshot.data!.isEmpty) {
-                        return Container();
+                      if (tryonRequest.isFailed) {
+                        return TryonFailedView(
+                          errorCode: tryonRequest.errorCode,
+                          onRetry: () => retryTryonRequest(_model.vtoID ?? ''),
+                          onClose: () => Navigator.pop(context),
+                        );
                       }
-                      final processesTryonRequestsRecord =
-                          processesTryonRequestsRecordList.isNotEmpty
-                              ? processesTryonRequestsRecordList.first
-                              : null;
+                      if (tryonRequest.isCompleted) {
+                        return _buildTryonResult(context, tryonRequest.result);
+                      }
+                      // pending, processing (or a record that is not there yet):
+                      // the waiting screen.
 
                       return Container(
                         width: MediaQuery.sizeOf(context).width * 1.0,
@@ -1174,40 +1121,16 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                       );
                     },
                   ),
-                if (_model.processesStatus == 'Show')
-                  StreamBuilder<List<TryonRequestsRecord>>(
-                    stream: queryTryonRequestsRecord(
-                      queryBuilder: (tryonRequestsRecord) => tryonRequestsRecord
-                          .where(
-                            'id',
-                            isEqualTo: _model.vtoID,
-                          )
-                          .where(
-                            'status',
-                            isEqualTo: 'completed',
-                          ),
-                      singleRecord: true,
-                    ),
-                    builder: (context, snapshot) {
-                      // Customize what your widget looks like when it's loading.
-                      if (!snapshot.hasData) {
-                        return Container(
-                          width: 0.0,
-                          height: 0.0,
-                          child: const BlankLoadingWidget(),
-                        );
-                      }
-                      List<TryonRequestsRecord> resultTryonRequestsRecordList =
-                          snapshot.data!;
-                      // Return an empty Container when the item does not exist.
-                      if (snapshot.data!.isEmpty) {
-                        return Container();
-                      }
-                      final resultTryonRequestsRecord =
-                          resultTryonRequestsRecordList.isNotEmpty
-                              ? resultTryonRequestsRecordList.first
-                              : null;
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  /// The finished try-on: the picture, the product and the buttons.
+  Widget _buildTryonResult(BuildContext context, String resultUrl) {
                       return Container(
                         width: MediaQuery.sizeOf(context).width * 1.0,
                         decoration: BoxDecoration(
@@ -1292,23 +1215,23 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                                       type: PageTransitionType.fade,
                                       child: FlutterFlowExpandedImageView(
                                         image: CachedNetworkImage(
-                                          imageUrl: resultTryonRequestsRecord.result,
+                                          imageUrl: resultUrl,
                                           fit: BoxFit.contain,
                                         ),
                                         allowRotation: false,
-                                        tag: resultTryonRequestsRecord.result,
+                                        tag: resultUrl,
                                         useHeroAnimation: true,
                                       ),
                                     ),
                                   );
                                 },
                                 child: Hero(
-                                  tag: resultTryonRequestsRecord!.result,
+                                  tag: resultUrl,
                                   transitionOnUserGestures: true,
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8.0),
                                     child: CachedNetworkImage(
-                                      imageUrl: resultTryonRequestsRecord.result,
+                                      imageUrl: resultUrl,
                                       width: 500.0,
                                       height: 400.0,
                                       fit: BoxFit.contain,
@@ -1488,13 +1411,5 @@ class _VTOFinalWidgetState extends State<VTOFinalWidget> {
                               .addToEnd(const SizedBox(height: 24.0)),
                         ),
                       );
-                    },
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

@@ -4,6 +4,7 @@ import '/azyaa_group_a/home/components/bar/universal_app_bar/universal_app_bar_w
 import '/azyaa_group_a/home/components/empty_v_t_o/empty_v_t_o_widget.dart';
 import '/azyaa_group_b/update_notifier/app_update_checker/app_update_checker_widget.dart';
 import '/backend/backend.dart';
+import '/custom_code/widgets/tryon_widgets.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -111,10 +112,15 @@ class _VirtualTryOnWidgetState extends State<VirtualTryOnWidget> {
                   ),
                   Container(
                     decoration: const BoxDecoration(),
-                    child: Column(
+                    child: SingleChildScrollView(
+                        child: Column(
                       mainAxisSize: MainAxisSize.max,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Lets the customer switch wishlist previews off (or
+                        // on) later. Shows nothing when the shop does not
+                        // offer them.
+                        const TryonAutoPreviewSwitch(),
                         Align(
                           alignment: const AlignmentDirectional(0.0, 0.0),
                           child: Padding(
@@ -632,7 +638,7 @@ class _VirtualTryOnWidgetState extends State<VirtualTryOnWidget> {
                       ]
                           .divide(const SizedBox(height: 8.0))
                           .addToStart(const SizedBox(height: 16.0)),
-                    ),
+                    )),
                   ),
                 ],
               ),
