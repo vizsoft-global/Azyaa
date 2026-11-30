@@ -647,6 +647,9 @@ class _DefaultCartButtonWidgetState extends State<DefaultCartButtonWidget> {
                                       ),
                                       duration:
                                           const Duration(milliseconds: 4000),
+                                      // A snack bar with an action stays up
+                                      // until dismissed unless told otherwise.
+                                      persist: false,
                                       backgroundColor:
                                           FlutterFlowTheme.of(context).primary,
                                       action: SnackBarAction(
