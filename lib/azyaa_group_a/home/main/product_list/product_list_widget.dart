@@ -194,6 +194,42 @@ class _ProductListWidgetState extends State<ProductListWidget> {
                                     (p) => p.product.inventoryId,
                                   );
 
+                                  // A filter that matches nothing says so.
+                                  // Every tile below is hidden unless the
+                                  // filter lists it, which used to leave a
+                                  // blank page.
+                                  if (FFAppState().UserFilter.filterStatus ==
+                                          'set' &&
+                                      !productList1ProductsRecordList.any((e) =>
+                                          FFAppState()
+                                              .UserFilter
+                                              .productId
+                                              .contains(e.productId))) {
+                                    return Padding(
+                                      padding: const EdgeInsetsDirectional
+                                          .fromSTEB(16.0, 0.0, 16.0, 0.0),
+                                      child: Center(
+                                        child: EmptyWidget(
+                                          messageOne: FFLocalizations.of(context)
+                                              .getVariableText(
+                                            enText:
+                                                'No products match your filters',
+                                            arText:
+                                                'لا توجد منتجات تطابق الفلاتر المحددة',
+                                          ),
+                                          image: '',
+                                          messageTwo: FFLocalizations.of(context)
+                                              .getVariableText(
+                                            enText:
+                                                'Try changing or clearing your filters.',
+                                            arText:
+                                                'جرّب تغيير الفلاتر أو مسحها.',
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+
                                   return Container(
                                     decoration: const BoxDecoration(),
                                     child: Visibility(
