@@ -99,6 +99,28 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
     return matched;
   }
 
+  /// Shown in place of the category grid or the value list when a search
+  /// (or the data itself) leaves nothing to pick from.
+  Widget _noResults(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16.0, 24.0, 16.0, 24.0),
+      child: Center(
+        child: Text(
+          FFLocalizations.of(context).getVariableText(
+            enText: 'No results found',
+            arText: 'لا توجد نتائج',
+          ),
+          textAlign: TextAlign.center,
+          style: FlutterFlowTheme.of(context).bodyMedium.override(
+                fontFamily: 'almarai',
+                color: FlutterFlowTheme.of(context).secondaryText,
+                letterSpacing: 0.0,
+              ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     context.watch<FFAppState>();
@@ -1225,6 +1247,9 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                                           categoryQuery))
                                                               : categoryCategoryRecordList)
                                                           .toList();
+                                                  if (categoryVar.isEmpty) {
+                                                    return _noResults(context);
+                                                  }
 
                                                   return GridView.builder(
                                                     padding: EdgeInsets.zero,
@@ -2095,6 +2120,9 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                   : _model.brandLists.where(
                                                       brandMatches.contains))
                                               .toList();
+                                          if (brandColorList.isEmpty) {
+                                            return _noResults(context);
+                                          }
 
                                           return Wrap(
                                             spacing: 4.0,
