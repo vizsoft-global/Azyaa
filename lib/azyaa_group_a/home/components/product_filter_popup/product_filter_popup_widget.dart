@@ -2448,7 +2448,17 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                         Expanded(
                           child: FFButtonWidget(
                             onPressed: () async {
-                              FFAppState().UserFilter = UserFiltersStruct();
+                              // Replacing the filter does not notify anyone
+                              // by itself, so the open sheet kept showing the
+                              // old ticks. Tell the listeners, and clear what
+                              // the sheet holds on its own.
+                              FFAppState().update(() {
+                                FFAppState().UserFilter = UserFiltersStruct();
+                              });
+                              safeSetState(() {
+                                _model.priceRangeSliderValue = null;
+                                _model.productIds = [];
+                              });
 
                               context.goNamed(
                                 ProductListWidget.routeName,
