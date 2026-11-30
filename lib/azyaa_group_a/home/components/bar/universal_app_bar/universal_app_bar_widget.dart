@@ -3,7 +3,6 @@ import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/ui/search/search_widget.dart';
 import '/index.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:ff_theme/flutter_flow/flutter_flow_theme.dart';
@@ -461,22 +460,16 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                   size: 18.0,
                 ),
                 onPressed: () async {
-                  await showDialog(
-                    context: context,
-                    builder: (dialogContext) {
-                      return Dialog(
-                        elevation: 0,
-                        insetPadding: EdgeInsets.zero,
-                        backgroundColor: Colors.transparent,
-                        alignment: const AlignmentDirectional(0.0, 0.0)
-                            .resolve(Directionality.of(context)),
-                        child: WebViewAware(
-                          child: Container(
-                            width: 500.0,
-                            child: const SearchWidget(),
-                          ),
-                        ),
-                      );
+                  // The same search page Home opens. Pushed, so going back
+                  // returns to the page the icon was tapped on.
+                  context.pushNamed(
+                    HomeSearchWidget.routeName,
+                    extra: <String, dynamic>{
+                      '__transition_info__': const TransitionInfo(
+                        hasTransition: true,
+                        transitionType: PageTransitionType.fade,
+                        duration: Duration(milliseconds: 0),
+                      ),
                     },
                   );
                 },
