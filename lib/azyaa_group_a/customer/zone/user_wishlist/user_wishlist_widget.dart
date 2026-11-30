@@ -1,5 +1,6 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/wishlist/wishlist_rules.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:ff_theme/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +51,76 @@ class _UserWishlistWidgetState extends State<UserWishlistWidget> {
     super.dispose();
   }
 
+  /// What the heart shows from the moment it is tapped until the user record
+  /// catches up; null the rest of the time. This is what makes a tap feel
+  /// instant.
+  bool? _azyPending;
+
+  @override
+  void didUpdateWidget(UserWishlistWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.itemID != widget.itemID || oldWidget.type != widget.type) {
+      _azyPending = null;
+    }
+  }
+
+  /// Adds the item to the wishlist, or takes it out when [inWishlist].
+  ///
+  /// The heart flips at once; the write follows. If the write fails the heart
+  /// goes back to what the user record says.
+  Future<void> _azyToggle(bool inWishlist) async {
+    if (widget.type == 'product') {
+      safeSetState(() => _azyPending = !inWishlist);
+      try {
+        if (inWishlist) {
+          _model.wishlistItems = azyWishlistWithout(
+            currentUserDocument?.userWishlistItem,
+            id: widget.itemID,
+            type: widget.type,
+          );
+
+          await currentUserReference!.update({
+            ...mapToFirestore(
+              {
+                'user_wishlist_item': getUserWishlistItemListFirestoreData(
+                  _model.wishlistItems,
+                ),
+              },
+            ),
+          });
+        } else {
+          await currentUserReference!.update({
+            ...mapToFirestore(
+              {
+                'user_wishlist_item': FieldValue.arrayUnion([
+                  getUserWishlistItemFirestoreData(
+                    createUserWishlistItemStruct(
+                      wishlistItemId: widget.itemID,
+                      entityType: widget.type,
+                      addedAt: getCurrentTimestamp,
+                      clearUnsetFields: false,
+                    ),
+                    true,
+                  )
+                ]),
+              },
+            ),
+          });
+        }
+      } finally {
+        _azyPending = null;
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    _model.refresh = (_model.refresh!) + 1;
+    _model.updatePage(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Visibility(
@@ -66,406 +137,47 @@ class _UserWishlistWidgetState extends State<UserWishlistWidget> {
           ),
         ),
         alignment: const AlignmentDirectional(0.0, 0.0),
-        child: Stack(
-          alignment: const AlignmentDirectional(0.0, 0.0),
-          children: [
-            if ((currentUserDocument?.userWishlistItem.toList() ?? [])
-                    .where((e) =>
-                        (e.entityType == widget.type) &&
-                        (e.wishlistItemId == widget.itemID))
-                    .toList()
-                    .length ==
-                0)
-              Align(
-                alignment: const AlignmentDirectional(0.0, 0.0),
-                child: AuthUserStreamWidget(
-                  builder: (context) => InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      if (widget.type == 'product') {
-                        if ((currentUserDocument?.userWishlistItem.toList() ??
-                                    [])
-                                .where((e) =>
-                                    (e.entityType == widget.type) &&
-                                    (e.wishlistItemId == widget.itemID))
-                                .toList()
-                                .length >
-                            0) {
-                          _model.count = (currentUserDocument?.userWishlistItem
-                                      .toList() ??
-                                  [])
-                              .length;
-                          _model.wishlistItems = (currentUserDocument
-                                      ?.userWishlistItem
-                                      .toList() ??
-                                  [])
-                              .toList()
-                              .cast<UserWishlistItemStruct>();
-                          while (_model.count! > 0) {
-                            if ((_model.wishlistItems
-                                        .elementAtOrNull((_model.count!) - 1)
-                                        ?.wishlistItemId ==
-                                    widget.itemID) &&
-                                (_model.wishlistItems
-                                        .elementAtOrNull((_model.count!) - 1)
-                                        ?.entityType ==
-                                    widget.type)) {
-                              _model.removeAtIndexFromWishlistItems(
-                                  (_model.count!) - 1);
-
-                              await currentUserReference!.update({
-                                ...mapToFirestore(
-                                  {
-                                    'user_wishlist_item':
-                                        getUserWishlistItemListFirestoreData(
-                                      _model.wishlistItems,
-                                    ),
-                                  },
-                                ),
-                              });
-                              break;
-                            }
-                            _model.count = (_model.count!) - 1;
-                          }
-                        } else {
-                          await currentUserReference!.update({
-                            ...mapToFirestore(
-                              {
-                                'user_wishlist_item': FieldValue.arrayUnion([
-                                  getUserWishlistItemFirestoreData(
-                                    createUserWishlistItemStruct(
-                                      wishlistItemId: widget.itemID,
-                                      entityType: widget.type,
-                                      addedAt: getCurrentTimestamp,
-                                      clearUnsetFields: false,
-                                    ),
-                                    true,
-                                  )
-                                ]),
-                              },
-                            ),
-                          });
-                        }
-                      }
-                      _model.refresh = (_model.refresh!) + 1;
-                      _model.updatePage(() {});
-                    },
-                    child: Container(
-                      width: widget.containersize?.toDouble(),
-                      height: widget.containersize?.toDouble(),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        border: Border.all(
-                          color: Colors.transparent,
-                        ),
-                      ),
-                      child: Visibility(
-                        visible:
-                            (currentUserDocument?.userWishlistItem.toList() ??
-                                        [])
-                                    .where((e) =>
-                                        (e.entityType == widget.type) &&
-                                        (e.wishlistItemId == widget.itemID))
-                                    .toList()
-                                    .length ==
-                                0,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                              0.0, 2.0, 0.0, 0.0),
-                          child: InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              if (widget.type == 'product') {
-                                if ((currentUserDocument?.userWishlistItem
-                                                .toList() ??
-                                            [])
-                                        .where((e) =>
-                                            (e.entityType == widget.type) &&
-                                            (e.wishlistItemId ==
-                                                widget.itemID))
-                                        .toList()
-                                        .length >
-                                    0) {
-                                  _model.count = (currentUserDocument
-                                              ?.userWishlistItem
-                                              .toList() ??
-                                          [])
-                                      .length;
-                                  _model.wishlistItems = (currentUserDocument
-                                              ?.userWishlistItem
-                                              .toList() ??
-                                          [])
-                                      .toList()
-                                      .cast<UserWishlistItemStruct>();
-                                  while (_model.count! > 0) {
-                                    if ((_model.wishlistItems
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)
-                                                ?.wishlistItemId ==
-                                            widget.itemID) &&
-                                        (_model.wishlistItems
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)
-                                                ?.entityType ==
-                                            widget.type)) {
-                                      _model.removeAtIndexFromWishlistItems(
-                                          (_model.count!) - 1);
-
-                                      await currentUserReference!.update({
-                                        ...mapToFirestore(
-                                          {
-                                            'user_wishlist_item':
-                                                getUserWishlistItemListFirestoreData(
-                                              _model.wishlistItems,
-                                            ),
-                                          },
-                                        ),
-                                      });
-                                      break;
-                                    }
-                                    _model.count = (_model.count!) - 1;
-                                  }
-                                } else {
-                                  await currentUserReference!.update({
-                                    ...mapToFirestore(
-                                      {
-                                        'user_wishlist_item':
-                                            FieldValue.arrayUnion([
-                                          getUserWishlistItemFirestoreData(
-                                            createUserWishlistItemStruct(
-                                              wishlistItemId: widget.itemID,
-                                              entityType: widget.type,
-                                              addedAt: getCurrentTimestamp,
-                                              clearUnsetFields: false,
-                                            ),
-                                            true,
-                                          )
-                                        ]),
-                                      },
-                                    ),
-                                  });
-                                }
-                              }
-                              _model.refresh = (_model.refresh!) + 1;
-                              _model.updatePage(() {});
-                            },
-                            child: Icon(
-                              FFIcons.kvector2,
-                              color: FlutterFlowTheme.of(context).secondaryText,
-                              size: widget.iconSize,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+        // One place decides filled or outline, and it sits inside the widget
+        // that follows the user record, so a heart on a listing fills in
+        // when the item was added from another page. Exactly one icon is
+        // always drawn.
+        child: AuthUserStreamWidget(
+          builder: (context) {
+            final inWishlist = _azyPending ??
+                azyWishlistHas(
+                  currentUserDocument?.userWishlistItem,
+                  id: widget.itemID,
+                  type: widget.type,
+                );
+            return InkWell(
+              splashColor: Colors.transparent,
+              focusColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              onTap: () async {
+                await _azyToggle(inWishlist);
+              },
+              child: Container(
+                width: widget.containersize?.toDouble(),
+                height: widget.containersize?.toDouble(),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(
+                    color: Colors.transparent,
+                  ),
+                ),
+                child: Padding(
+                  padding:
+                      const EdgeInsetsDirectional.fromSTEB(0.0, 2.0, 0.0, 0.0),
+                  child: Icon(
+                    inWishlist ? FFIcons.kvector3 : FFIcons.kvector2,
+                    color: FlutterFlowTheme.of(context).secondaryText,
+                    size: widget.iconSize,
                   ),
                 ),
               ),
-            if ((currentUserDocument?.userWishlistItem.toList() ?? [])
-                    .where((e) =>
-                        (e.entityType == widget.type) &&
-                        (e.wishlistItemId == widget.itemID))
-                    .toList()
-                    .length >
-                0)
-              Align(
-                alignment: const AlignmentDirectional(0.0, 0.0),
-                child: AuthUserStreamWidget(
-                  builder: (context) => InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      if (widget.type == 'product') {
-                        if ((currentUserDocument?.userWishlistItem.toList() ??
-                                    [])
-                                .where((e) =>
-                                    (e.entityType == widget.type) &&
-                                    (e.wishlistItemId == widget.itemID))
-                                .toList()
-                                .length >
-                            0) {
-                          _model.count = (currentUserDocument?.userWishlistItem
-                                      .toList() ??
-                                  [])
-                              .length;
-                          _model.wishlistItems = (currentUserDocument
-                                      ?.userWishlistItem
-                                      .toList() ??
-                                  [])
-                              .toList()
-                              .cast<UserWishlistItemStruct>();
-                          while (_model.count! > 0) {
-                            if ((_model.wishlistItems
-                                        .elementAtOrNull((_model.count!) - 1)
-                                        ?.wishlistItemId ==
-                                    widget.itemID) &&
-                                (_model.wishlistItems
-                                        .elementAtOrNull((_model.count!) - 1)
-                                        ?.entityType ==
-                                    widget.type)) {
-                              _model.removeAtIndexFromWishlistItems(
-                                  (_model.count!) - 1);
-
-                              await currentUserReference!.update({
-                                ...mapToFirestore(
-                                  {
-                                    'user_wishlist_item':
-                                        getUserWishlistItemListFirestoreData(
-                                      _model.wishlistItems,
-                                    ),
-                                  },
-                                ),
-                              });
-                              break;
-                            }
-                            _model.count = (_model.count!) - 1;
-                          }
-                        } else {
-                          await currentUserReference!.update({
-                            ...mapToFirestore(
-                              {
-                                'user_wishlist_item': FieldValue.arrayUnion([
-                                  getUserWishlistItemFirestoreData(
-                                    createUserWishlistItemStruct(
-                                      wishlistItemId: widget.itemID,
-                                      entityType: widget.type,
-                                      addedAt: getCurrentTimestamp,
-                                      clearUnsetFields: false,
-                                    ),
-                                    true,
-                                  )
-                                ]),
-                              },
-                            ),
-                          });
-                        }
-                      }
-                      _model.refresh = (_model.refresh!) + 1;
-                      _model.updatePage(() {});
-                    },
-                    child: Container(
-                      width: widget.containersize?.toDouble(),
-                      height: widget.containersize?.toDouble(),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        border: Border.all(
-                          color: Colors.transparent,
-                        ),
-                      ),
-                      child: Visibility(
-                        visible:
-                            (currentUserDocument?.userWishlistItem.toList() ??
-                                        [])
-                                    .where((e) =>
-                                        (e.entityType == widget.type) &&
-                                        (e.wishlistItemId == widget.itemID))
-                                    .toList()
-                                    .length >
-                                0,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                              0.0, 2.0, 0.0, 0.0),
-                          child: InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              if (widget.type == 'product') {
-                                if ((currentUserDocument?.userWishlistItem
-                                                .toList() ??
-                                            [])
-                                        .where((e) =>
-                                            (e.entityType == widget.type) &&
-                                            (e.wishlistItemId ==
-                                                widget.itemID))
-                                        .toList()
-                                        .length >
-                                    0) {
-                                  _model.count = (currentUserDocument
-                                              ?.userWishlistItem
-                                              .toList() ??
-                                          [])
-                                      .length;
-                                  _model.wishlistItems = (currentUserDocument
-                                              ?.userWishlistItem
-                                              .toList() ??
-                                          [])
-                                      .toList()
-                                      .cast<UserWishlistItemStruct>();
-                                  while (_model.count! > 0) {
-                                    if ((_model.wishlistItems
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)
-                                                ?.wishlistItemId ==
-                                            widget.itemID) &&
-                                        (_model.wishlistItems
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)
-                                                ?.entityType ==
-                                            widget.type)) {
-                                      _model.removeAtIndexFromWishlistItems(
-                                          (_model.count!) - 1);
-
-                                      await currentUserReference!.update({
-                                        ...mapToFirestore(
-                                          {
-                                            'user_wishlist_item':
-                                                getUserWishlistItemListFirestoreData(
-                                              _model.wishlistItems,
-                                            ),
-                                          },
-                                        ),
-                                      });
-                                      break;
-                                    }
-                                    _model.count = (_model.count!) - 1;
-                                  }
-                                } else {
-                                  await currentUserReference!.update({
-                                    ...mapToFirestore(
-                                      {
-                                        'user_wishlist_item':
-                                            FieldValue.arrayUnion([
-                                          getUserWishlistItemFirestoreData(
-                                            createUserWishlistItemStruct(
-                                              wishlistItemId: widget.itemID,
-                                              entityType: widget.type,
-                                              addedAt: getCurrentTimestamp,
-                                              clearUnsetFields: false,
-                                            ),
-                                            true,
-                                          )
-                                        ]),
-                                      },
-                                    ),
-                                  });
-                                }
-                              }
-                              _model.refresh = (_model.refresh!) + 1;
-                              _model.updatePage(() {});
-                            },
-                            child: Icon(
-                              FFIcons.kvector3,
-                              color: FlutterFlowTheme.of(context).secondaryText,
-                              size: widget.iconSize,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+            );
+          },
         ),
       ),
     );

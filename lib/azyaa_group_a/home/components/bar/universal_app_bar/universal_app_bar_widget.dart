@@ -3,7 +3,6 @@ import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/ui/search/search_widget.dart';
 import '/index.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:ff_theme/flutter_flow/flutter_flow_theme.dart';
@@ -446,7 +445,8 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
               },
             ),
           ),
-        if (widget.searchIconStatus == true)
+        // Signed-in only: the search page needs a sign-in.
+        if ((loggedIn == true) && (widget.searchIconStatus == true))
           Builder(
             builder: (context) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(4.0, 0.0, 4.0, 0.0),
@@ -461,22 +461,16 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                   size: 18.0,
                 ),
                 onPressed: () async {
-                  await showDialog(
-                    context: context,
-                    builder: (dialogContext) {
-                      return Dialog(
-                        elevation: 0,
-                        insetPadding: EdgeInsets.zero,
-                        backgroundColor: Colors.transparent,
-                        alignment: const AlignmentDirectional(0.0, 0.0)
-                            .resolve(Directionality.of(context)),
-                        child: WebViewAware(
-                          child: Container(
-                            width: 500.0,
-                            child: const SearchWidget(),
-                          ),
-                        ),
-                      );
+                  // The same search page Home opens. Pushed, so its back
+                  // chevron pops to the page the icon was tapped on.
+                  context.pushNamed(
+                    HomeSearchWidget.routeName,
+                    extra: <String, dynamic>{
+                      '__transition_info__': const TransitionInfo(
+                        hasTransition: true,
+                        transitionType: PageTransitionType.fade,
+                        duration: Duration(milliseconds: 0),
+                      ),
                     },
                   );
                 },
@@ -518,7 +512,12 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
             padding: const EdgeInsetsDirectional.fromSTEB(4.0, 0.0, 4.0, 0.0),
             child: Container(
               height: 42.0,
-              child: Stack(
+              // Everything in here reads the user record, which may not have
+              // loaded yet when a page is opened from a push. Following the
+              // record here lets the bar draw without it (no badge) and fill
+              // in when it arrives.
+              child: AuthUserStreamWidget(
+                builder: (context) => Stack(
                 children: [
                   if (!loggedIn)
                     FlutterFlowIconButton(
@@ -545,7 +544,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                       },
                     ),
                   if (loggedIn == true
-                      ? (currentUserDocument!.userCart.cartItems.length > 0)
+                      ? ((currentUserDocument?.userCart.cartItems.length ??
+                              0) >
+                          0)
                       : false)
                     AuthUserStreamWidget(
                       builder: (context) => FlutterFlowIconButton(
@@ -585,8 +586,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                                 0.0,
                                 0.0,
                                 valueOrDefault<double>(
-                                  currentUserDocument!
-                                              .userCart.cartItems.length >
+                                  (currentUserDocument?.userCart.cartItems
+                                                  .length ??
+                                              0) >
                                           0
                                       ? 12.0
                                       : 0.0,
@@ -640,8 +642,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                                 },
                                 child: badges.Badge(
                                   badgeContent: Text(
-                                    currentUserDocument!
-                                        .userCart.cartItems.length
+                                    (currentUserDocument
+                                                ?.userCart.cartItems.length ??
+                                            0)
                                         .toString(),
                                     style: FlutterFlowTheme.of(context)
                                         .titleSmall
@@ -662,8 +665,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                                           letterSpacing: 0.0,
                                         ),
                                   ),
-                                  showBadge: currentUserDocument!
-                                          .userCart.cartItems.length >
+                                  showBadge: (currentUserDocument
+                                              ?.userCart.cartItems.length ??
+                                          0) >
                                       0,
                                   shape: badges.BadgeShape.circle,
                                   badgeColor: FlutterFlowTheme.of(context)
@@ -760,6 +764,7 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                       ],
                     ),
                 ],
+              ),
               ),
             ),
           ),

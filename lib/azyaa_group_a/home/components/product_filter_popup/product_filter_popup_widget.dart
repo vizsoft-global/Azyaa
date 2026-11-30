@@ -3,6 +3,7 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/azyaa_group_a/home/components/blank_loading/blank_loading_widget.dart';
 import '/azyaa_group_a/home/components/loading_animation/loading_animation_widget.dart';
 import '/backend/backend.dart';
+import '/backend/filter/product_filter.dart';
 import '/backend/search/search.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -97,6 +98,28 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
       }
     }
     return matched;
+  }
+
+  /// Shown in place of the category grid or the value list when a search
+  /// (or the data itself) leaves nothing to pick from.
+  Widget _noResults(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16.0, 24.0, 16.0, 24.0),
+      child: Center(
+        child: Text(
+          FFLocalizations.of(context).getVariableText(
+            enText: 'No results found',
+            arText: 'لا توجد نتائج',
+          ),
+          textAlign: TextAlign.center,
+          style: FlutterFlowTheme.of(context).bodyMedium.override(
+                fontFamily: 'almarai',
+                color: FlutterFlowTheme.of(context).secondaryText,
+                letterSpacing: 0.0,
+              ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -1225,6 +1248,9 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                                           categoryQuery))
                                                               : categoryCategoryRecordList)
                                                           .toList();
+                                                  if (categoryVar.isEmpty) {
+                                                    return _noResults(context);
+                                                  }
 
                                                   return GridView.builder(
                                                     padding: EdgeInsets.zero,
@@ -1291,8 +1317,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                             FFAppState()
                                                                 .updateUserFilterStruct(
                                                               (e) => e
-                                                                ..filterStatus =
-                                                                    'set'
                                                                 ..updateCategoryId(
                                                                   (e) => e.add(
                                                                       categoryVarItem
@@ -1304,8 +1328,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                             FFAppState()
                                                                 .updateUserFilterStruct(
                                                               (e) => e
-                                                                ..filterStatus =
-                                                                    'set'
                                                                 ..updateCategoryId(
                                                                   (e) => e.remove(
                                                                       categoryVarItem
@@ -1517,7 +1539,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                 FFAppState()
                                                     .updateUserFilterStruct(
                                                   (e) => e
-                                                    ..filterStatus = 'set'
                                                     ..productType = 'custom',
                                                 );
                                                 safeSetState(() {});
@@ -1596,7 +1617,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                 FFAppState()
                                                     .updateUserFilterStruct(
                                                   (e) => e
-                                                    ..filterStatus = 'set'
                                                     ..productType = 'ready',
                                                 );
                                                 safeSetState(() {});
@@ -1714,8 +1734,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 'Below 100KD'
                                                             ..priceMinimum = 0.0
@@ -1780,8 +1798,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 '100 KD to 250 KD'
                                                             ..priceMinimum =
@@ -1847,8 +1863,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 '250 KD to 1000 KD'
                                                             ..priceMinimum =
@@ -1914,8 +1928,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 '1000 KD to 5000 KD'
                                                             ..priceMinimum =
@@ -1976,13 +1988,16 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                       FFAppState()
                                                           .updateUserFilterStruct(
                                                         (e) => e
-                                                          ..filterStatus = 'set'
                                                           ..priceRange =
                                                               'Custom Range'
-                                                          ..priceMinimum = 50.0
+                                                          ..priceMinimum = 0.0
                                                           ..priceMaximum =
                                                               100.0,
                                                       );
+                                                      // The slider restarts
+                                                      // from the stored value.
+                                                      _model.priceRangeSliderValue =
+                                                          null;
                                                       safeSetState(() {});
                                                     },
                                                     child: Text(
@@ -2042,7 +2057,11 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                 max: 10000.0,
                                                 value: _model
                                                         .priceRangeSliderValue ??=
-                                                    100.0,
+                                                    FFAppState()
+                                                        .UserFilter
+                                                        .priceMaximum
+                                                        .clamp(100.0, 10000.0)
+                                                        .toDouble(),
                                                 label: _model
                                                     .priceRangeSliderValue
                                                     ?.toStringAsFixed(2),
@@ -2057,7 +2076,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                   FFAppState()
                                                       .updateUserFilterStruct(
                                                     (e) => e
-                                                      ..filterStatus = 'set'
                                                       ..priceMaximum = _model
                                                           .priceRangeSliderValue,
                                                   );
@@ -2095,6 +2113,9 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                   : _model.brandLists.where(
                                                       brandMatches.contains))
                                               .toList();
+                                          if (brandColorList.isEmpty) {
+                                            return _noResults(context);
+                                          }
 
                                           return Wrap(
                                             spacing: 4.0,
@@ -2179,8 +2200,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                           FFAppState()
                                                               .updateUserFilterStruct(
                                                             (e) => e
-                                                              ..filterStatus =
-                                                                  'set'
                                                               ..updateBrandId(
                                                                 (e) => e.add(
                                                                     brandColorListItem),
@@ -2191,8 +2210,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                           FFAppState()
                                                               .updateUserFilterStruct(
                                                             (e) => e
-                                                              ..filterStatus =
-                                                                  'set'
                                                               ..updateBrandId(
                                                                 (e) => e.remove(
                                                                     brandColorListItem),
@@ -2420,7 +2437,17 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                         Expanded(
                           child: FFButtonWidget(
                             onPressed: () async {
-                              FFAppState().UserFilter = UserFiltersStruct();
+                              // Replacing the filter does not notify anyone
+                              // by itself, so the open sheet kept showing the
+                              // old ticks. Tell the listeners, and clear what
+                              // the sheet holds on its own.
+                              FFAppState().update(() {
+                                FFAppState().UserFilter = UserFiltersStruct();
+                              });
+                              safeSetState(() {
+                                _model.priceRangeSliderValue = null;
+                                _model.productIds = [];
+                              });
 
                               context.goNamed(
                                 ProductListWidget.routeName,
@@ -2467,16 +2494,11 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                           flex: 2,
                           child: FFButtonWidget(
                             onPressed: () async {
-                              FFAppState().updateUserFilterStruct(
-                                (e) => e
-                                  ..filterStatus = 'set'
-                                  ..categoryCount =
-                                      FFAppState().UserFilter.categoryId.length
-                                  ..brandCount =
-                                      FFAppState().UserFilter.brandId.length
-                                  ..productCount = null
-                                  ..productId = [],
-                              );
+                              // Category AND each attribute AND style AND
+                              // price; inside one of those, any chosen value
+                              // is enough. The rule itself lives in
+                              // /backend/filter/product_filter.dart.
+                              final filter = FFAppState().UserFilter;
                               _model.allProductsDoc =
                                   await queryProductsRecordOnce(
                                 queryBuilder: (productsRecord) =>
@@ -2485,184 +2507,102 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                   isEqualTo: 'active',
                                 ),
                               );
-                              while (
-                                  FFAppState().UserFilter.categoryCount > 0) {
-                                _model.filterCategoryResult =
-                                    await queryCategoryRecordOnce(
-                                  queryBuilder: (categoryRecord) =>
-                                      categoryRecord.where(
-                                    'category_id',
-                                    isEqualTo: FFAppState()
-                                        .UserFilter
-                                        .categoryId
-                                        .elementAtOrNull(FFAppState()
-                                                .UserFilter
-                                                .categoryCount -
-                                            1),
+                              final filterCategories = await Future.wait(
+                                filter.categoryId.toList().map(
+                                      (categoryId) => queryCategoryRecordOnce(
+                                        queryBuilder: (categoryRecord) =>
+                                            categoryRecord.where(
+                                          'category_id',
+                                          isEqualTo: categoryId,
+                                        ),
+                                        singleRecord: true,
+                                      ).then((s) => s.firstOrNull),
+                                    ),
+                              );
+                              final filterBrands = await Future.wait(
+                                filter.brandId.toList().map(
+                                      (brandId) => queryBrandsRecordOnce(
+                                        queryBuilder: (brandsRecord) =>
+                                            brandsRecord.where(
+                                          'brand_id',
+                                          isEqualTo: brandId,
+                                        ),
+                                        singleRecord: true,
+                                      ).then((s) => s.firstOrNull),
+                                    ),
+                              );
+                              final filterAttributes = filter.brandId.isEmpty
+                                  ? <AttributesRecord>[]
+                                  // Only the attributes the sheet lists.
+                                  : await queryAttributesRecordOnce(
+                                      queryBuilder: (attributesRecord) =>
+                                          attributesRecord.where(
+                                        'status',
+                                        isEqualTo: 'active',
+                                      ),
+                                    );
+                              // Reset replaces the filter. If that happened
+                              // while the reads above were running, this
+                              // result belongs to the old one.
+                              if (!identical(filter, FFAppState().UserFilter)) {
+                                return;
+                              }
+                              final priceChosen = filter.priceRange.isNotEmpty;
+                              _model.productIds = azyFilterProductIds(
+                                products: _model.allProductsDoc!.map(
+                                  (e) => AzyFilterProduct(
+                                    id: e.productId,
+                                    price: e.product.productPrice,
+                                    type: e.product.productType,
                                   ),
-                                  singleRecord: true,
-                                ).then((s) => s.firstOrNull);
-                                if (_model.filterCategoryResult!
-                                        .categoryProductList.length >
-                                    0) {
-                                  _model.count = _model.filterCategoryResult
-                                      ?.categoryProductList.length;
-                                  while (_model.count! > 0) {
-                                    if (FFAppState()
-                                            .UserFilter
-                                            .productId
-                                            .contains(_model
-                                                .filterCategoryResult
-                                                ?.categoryProductList
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)) !=
-                                        true) {
-                                      FFAppState().updateUserFilterStruct(
-                                        (e) => e
-                                          ..updateProductId(
-                                            (e) => e.add(_model
-                                                .filterCategoryResult!
-                                                .categoryProductList
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)!),
-                                          ),
-                                      );
-                                    }
-                                    _model.count = (_model.count!) - 1;
-                                  }
-                                }
+                                ),
+                                groups: [
+                                  if (filter.categoryId.isNotEmpty)
+                                    {
+                                      for (final category in filterCategories)
+                                        ...?category?.categoryProductList,
+                                    },
+                                  ...azyAttributeGroups(
+                                    selectedValueIds: filter.brandId,
+                                    attributeValueIds: {
+                                      for (final attribute in filterAttributes)
+                                        attribute.reference.id:
+                                            attribute.attributeBrandId,
+                                    },
+                                    valueProductIds: {
+                                      for (final brand in filterBrands)
+                                        if (brand != null)
+                                          brand.brandId: brand.brandProductId,
+                                    },
+                                  ),
+                                ],
+                                productType: filter.productType,
+                                priceMinimum:
+                                    priceChosen ? filter.priceMinimum : null,
+                                priceMaximum:
+                                    priceChosen ? filter.priceMaximum : null,
+                              );
+                              // With nothing chosen the filter is switched
+                              // off, so the shop shows everything again.
+                              FFAppState().update(() {
                                 FFAppState().updateUserFilterStruct(
                                   (e) => e
-                                    ..categoryCount =
-                                        FFAppState().UserFilter.categoryCount -
-                                            1,
+                                    ..filterStatus = azyFilterHasSelection(
+                                      categoryIds: filter.categoryId,
+                                      valueIds: filter.brandId,
+                                      productType: filter.productType,
+                                      priceRange: filter.priceRange,
+                                    )
+                                        ? 'set'
+                                        : null
+                                    ..categoryCount = 0
+                                    ..brandCount = 0
+                                    ..productCount = null
+                                    ..productId = _model.productIds.toList(),
                                 );
-                              }
-                              while (FFAppState().UserFilter.brandCount > 0) {
-                                _model.filterBrandResult =
-                                    await queryBrandsRecordOnce(
-                                  queryBuilder: (brandsRecord) =>
-                                      brandsRecord.where(
-                                    'brand_id',
-                                    isEqualTo: FFAppState()
-                                        .UserFilter
-                                        .brandId
-                                        .elementAtOrNull(
-                                            FFAppState().UserFilter.brandCount -
-                                                1),
-                                  ),
-                                  singleRecord: true,
-                                ).then((s) => s.firstOrNull);
-                                if (_model.filterBrandResult!.brandProductId
-                                        .length >
-                                    0) {
-                                  _model.count = _model.filterBrandResult
-                                      ?.brandProductId.length;
-                                  while (_model.count! > 0) {
-                                    if (FFAppState()
-                                            .UserFilter
-                                            .productId
-                                            .contains(_model.filterBrandResult
-                                                ?.brandProductId
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)) !=
-                                        true) {
-                                      FFAppState().updateUserFilterStruct(
-                                        (e) => e
-                                          ..updateProductId(
-                                            (e) => e.add(_model
-                                                .filterBrandResult!
-                                                .brandProductId
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1)!),
-                                          ),
-                                      );
-                                    }
-                                    _model.count = (_model.count!) - 1;
-                                  }
-                                }
-                                FFAppState().updateUserFilterStruct(
-                                  (e) => e
-                                    ..brandCount =
-                                        FFAppState().UserFilter.brandCount - 1,
-                                );
-                              }
-                              if (FFAppState().UserFilter.productType ==
-                                  'ready') {
-                                _model.count =
-                                    FFAppState().UserFilter.productId.length;
-                                while (_model.count! > 0) {
-                                  if (_model.allProductsDoc
-                                          ?.where((e) =>
-                                              e.productId ==
-                                              FFAppState()
-                                                  .UserFilter
-                                                  .productId
-                                                  .elementAtOrNull(
-                                                      (_model.count!) - 1))
-                                          .toList()
-                                          .firstOrNull
-                                          ?.product
-                                          .productType ==
-                                      'ready') {
-                                    _model.addToProductIds(_model
-                                        .allProductsDoc!
-                                        .where((e) =>
-                                            e.productId ==
-                                            FFAppState()
-                                                .UserFilter
-                                                .productId
-                                                .elementAtOrNull(
-                                                    (_model.count!) - 1))
-                                        .toList()
-                                        .firstOrNull!
-                                        .productId);
-                                  }
-                                  _model.count = _model.count! + -1;
-                                }
-                                FFAppState().updateUserFilterStruct(
-                                  (e) =>
-                                      e..productId = _model.productIds.toList(),
-                                );
-                              } else {
-                                if (FFAppState().UserFilter.productType ==
-                                    'custom') {
-                                  _model.count =
-                                      FFAppState().UserFilter.productId.length;
-                                  while (_model.count! > 0) {
-                                    if (_model.allProductsDoc
-                                            ?.where((e) =>
-                                                e.productId ==
-                                                FFAppState()
-                                                    .UserFilter
-                                                    .productId
-                                                    .elementAtOrNull(
-                                                        (_model.count!) - 1))
-                                            .toList()
-                                            .firstOrNull
-                                            ?.product
-                                            .productType ==
-                                        'custom') {
-                                      _model.addToProductIds(_model
-                                          .allProductsDoc!
-                                          .where((e) =>
-                                              e.productId ==
-                                              FFAppState()
-                                                  .UserFilter
-                                                  .productId
-                                                  .elementAtOrNull(
-                                                      (_model.count!) - 1))
-                                          .toList()
-                                          .firstOrNull!
-                                          .productId);
-                                    }
-                                    _model.count = _model.count! + -1;
-                                  }
-                                  FFAppState().updateUserFilterStruct(
-                                    (e) => e
-                                      ..productId = _model.productIds.toList(),
-                                  );
-                                }
+                              });
+                              if (!context.mounted) {
+                                return;
                               }
 
                               unawaited(
