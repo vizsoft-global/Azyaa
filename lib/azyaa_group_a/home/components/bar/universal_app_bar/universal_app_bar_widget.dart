@@ -518,7 +518,12 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
             padding: const EdgeInsetsDirectional.fromSTEB(4.0, 0.0, 4.0, 0.0),
             child: Container(
               height: 42.0,
-              child: Stack(
+              // Everything in here reads the user record, which may not have
+              // loaded yet when a page is opened from a push. Following the
+              // record here lets the bar draw without it (no badge) and fill
+              // in when it arrives.
+              child: AuthUserStreamWidget(
+                builder: (context) => Stack(
                 children: [
                   if (!loggedIn)
                     FlutterFlowIconButton(
@@ -545,7 +550,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                       },
                     ),
                   if (loggedIn == true
-                      ? (currentUserDocument!.userCart.cartItems.length > 0)
+                      ? ((currentUserDocument?.userCart.cartItems.length ??
+                              0) >
+                          0)
                       : false)
                     AuthUserStreamWidget(
                       builder: (context) => FlutterFlowIconButton(
@@ -585,8 +592,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                                 0.0,
                                 0.0,
                                 valueOrDefault<double>(
-                                  currentUserDocument!
-                                              .userCart.cartItems.length >
+                                  (currentUserDocument?.userCart.cartItems
+                                                  .length ??
+                                              0) >
                                           0
                                       ? 12.0
                                       : 0.0,
@@ -640,8 +648,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                                 },
                                 child: badges.Badge(
                                   badgeContent: Text(
-                                    currentUserDocument!
-                                        .userCart.cartItems.length
+                                    (currentUserDocument
+                                                ?.userCart.cartItems.length ??
+                                            0)
                                         .toString(),
                                     style: FlutterFlowTheme.of(context)
                                         .titleSmall
@@ -662,8 +671,9 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                                           letterSpacing: 0.0,
                                         ),
                                   ),
-                                  showBadge: currentUserDocument!
-                                          .userCart.cartItems.length >
+                                  showBadge: (currentUserDocument
+                                              ?.userCart.cartItems.length ??
+                                          0) >
                                       0,
                                   shape: badges.BadgeShape.circle,
                                   badgeColor: FlutterFlowTheme.of(context)
@@ -760,6 +770,7 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                       ],
                     ),
                 ],
+              ),
               ),
             ),
           ),
