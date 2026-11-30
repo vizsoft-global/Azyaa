@@ -101,6 +101,12 @@ class _HomeSearchWidgetState extends State<HomeSearchWidget> {
                             size: 24.0,
                           ),
                           onPressed: () async {
+                            // Also opened from the shared top bar, so go
+                            // back to whichever page that was.
+                            if (context.canPop()) {
+                              context.pop();
+                              return;
+                            }
                             context.goNamed(
                               HomeWidget.routeName,
                               extra: <String, dynamic>{

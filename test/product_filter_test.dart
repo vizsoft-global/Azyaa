@@ -7,6 +7,8 @@
 // of the chosen values; across groups (category, each attribute, style,
 // price) it must match EVERY group that has something chosen.
 
+import 'dart:io';
+
 import 'package:azyaa/backend/filter/product_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -213,6 +215,46 @@ void main() {
       expect(azyFilterHasSelection(valueIds: ['black']), isTrue);
       expect(azyFilterHasSelection(productType: 'ready'), isTrue);
       expect(azyFilterHasSelection(priceRange: 'Below 100KD'), isTrue);
+    });
+  });
+
+  // Source checks for the filter sheet that feeds the rule above.
+  group('filter sheet wiring', () {
+    final sheet = File(
+      'lib/azyaa_group_a/home/components/product_filter_popup/product_filter_popup_widget.dart',
+    ).readAsStringSync();
+    final apply = sheet.substring(
+      sheet.indexOf('final filter = FFAppState().UserFilter;'),
+    );
+
+    test('only Apply switches the filter on', () {
+      // Ticking a value and closing the sheet must not leave the shop
+      // filtering on a product list that was never worked out.
+      expect(RegExp(r"filterStatus\s*=\s*'set'").hasMatch(sheet), isFalse);
+      expect(apply.contains('..filterStatus = azyFilterHasSelection('), isTrue);
+    });
+
+    test('Custom Range starts from zero', () {
+      final custom = sheet.indexOf("'Custom Range'\n");
+      expect(custom, greaterThan(0));
+      final minimum = sheet.indexOf('..priceMinimum = ', custom);
+      expect(sheet.substring(minimum, sheet.indexOf('\n', minimum)),
+          '..priceMinimum = 0.0');
+    });
+
+    test('Apply reads only the active attributes the sheet lists', () {
+      final read = apply.indexOf('queryAttributesRecordOnce(');
+      expect(read, greaterThan(0));
+      final call = apply.substring(read, apply.indexOf(';', read));
+      expect(call.contains("'status'"), isTrue);
+      expect(call.contains("isEqualTo: 'active'"), isTrue);
+    });
+
+    test('Apply drops its result when the filter was reset meanwhile', () {
+      final guard =
+          apply.indexOf('!identical(filter, FFAppState().UserFilter)');
+      expect(guard, greaterThan(apply.indexOf('queryAttributesRecordOnce(')));
+      expect(guard, lessThan(apply.indexOf('updateUserFilterStruct(')));
     });
   });
 }

@@ -1317,8 +1317,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                             FFAppState()
                                                                 .updateUserFilterStruct(
                                                               (e) => e
-                                                                ..filterStatus =
-                                                                    'set'
                                                                 ..updateCategoryId(
                                                                   (e) => e.add(
                                                                       categoryVarItem
@@ -1330,8 +1328,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                             FFAppState()
                                                                 .updateUserFilterStruct(
                                                               (e) => e
-                                                                ..filterStatus =
-                                                                    'set'
                                                                 ..updateCategoryId(
                                                                   (e) => e.remove(
                                                                       categoryVarItem
@@ -1543,7 +1539,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                 FFAppState()
                                                     .updateUserFilterStruct(
                                                   (e) => e
-                                                    ..filterStatus = 'set'
                                                     ..productType = 'custom',
                                                 );
                                                 safeSetState(() {});
@@ -1622,7 +1617,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                 FFAppState()
                                                     .updateUserFilterStruct(
                                                   (e) => e
-                                                    ..filterStatus = 'set'
                                                     ..productType = 'ready',
                                                 );
                                                 safeSetState(() {});
@@ -1740,8 +1734,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 'Below 100KD'
                                                             ..priceMinimum = 0.0
@@ -1806,8 +1798,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 '100 KD to 250 KD'
                                                             ..priceMinimum =
@@ -1873,8 +1863,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 '250 KD to 1000 KD'
                                                             ..priceMinimum =
@@ -1940,8 +1928,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                         FFAppState()
                                                             .updateUserFilterStruct(
                                                           (e) => e
-                                                            ..filterStatus =
-                                                                'set'
                                                             ..priceRange =
                                                                 '1000 KD to 5000 KD'
                                                             ..priceMinimum =
@@ -2002,10 +1988,9 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                       FFAppState()
                                                           .updateUserFilterStruct(
                                                         (e) => e
-                                                          ..filterStatus = 'set'
                                                           ..priceRange =
                                                               'Custom Range'
-                                                          ..priceMinimum = 50.0
+                                                          ..priceMinimum = 0.0
                                                           ..priceMaximum =
                                                               100.0,
                                                       );
@@ -2091,7 +2076,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                   FFAppState()
                                                       .updateUserFilterStruct(
                                                     (e) => e
-                                                      ..filterStatus = 'set'
                                                       ..priceMaximum = _model
                                                           .priceRangeSliderValue,
                                                   );
@@ -2216,8 +2200,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                           FFAppState()
                                                               .updateUserFilterStruct(
                                                             (e) => e
-                                                              ..filterStatus =
-                                                                  'set'
                                                               ..updateBrandId(
                                                                 (e) => e.add(
                                                                     brandColorListItem),
@@ -2228,8 +2210,6 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                                                           FFAppState()
                                                               .updateUserFilterStruct(
                                                             (e) => e
-                                                              ..filterStatus =
-                                                                  'set'
                                                               ..updateBrandId(
                                                                 (e) => e.remove(
                                                                     brandColorListItem),
@@ -2553,7 +2533,20 @@ class _ProductFilterPopupWidgetState extends State<ProductFilterPopupWidget> {
                               );
                               final filterAttributes = filter.brandId.isEmpty
                                   ? <AttributesRecord>[]
-                                  : await queryAttributesRecordOnce();
+                                  // Only the attributes the sheet lists.
+                                  : await queryAttributesRecordOnce(
+                                      queryBuilder: (attributesRecord) =>
+                                          attributesRecord.where(
+                                        'status',
+                                        isEqualTo: 'active',
+                                      ),
+                                    );
+                              // Reset replaces the filter. If that happened
+                              // while the reads above were running, this
+                              // result belongs to the old one.
+                              if (!identical(filter, FFAppState().UserFilter)) {
+                                return;
+                              }
                               final priceChosen = filter.priceRange.isNotEmpty;
                               _model.productIds = azyFilterProductIds(
                                 products: _model.allProductsDoc!.map(

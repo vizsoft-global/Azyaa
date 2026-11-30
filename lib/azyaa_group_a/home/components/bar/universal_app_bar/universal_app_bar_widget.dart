@@ -445,7 +445,8 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
               },
             ),
           ),
-        if (widget.searchIconStatus == true)
+        // Signed-in only: the search page needs a sign-in.
+        if ((loggedIn == true) && (widget.searchIconStatus == true))
           Builder(
             builder: (context) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(4.0, 0.0, 4.0, 0.0),
@@ -460,8 +461,8 @@ class _UniversalAppBarWidgetState extends State<UniversalAppBarWidget> {
                   size: 18.0,
                 ),
                 onPressed: () async {
-                  // The same search page Home opens. Pushed, so going back
-                  // returns to the page the icon was tapped on.
+                  // The same search page Home opens. Pushed, so its back
+                  // chevron pops to the page the icon was tapped on.
                   context.pushNamed(
                     HomeSearchWidget.routeName,
                     extra: <String, dynamic>{

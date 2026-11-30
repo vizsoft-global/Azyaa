@@ -14,6 +14,9 @@ import 'package:flutter_test/flutter_test.dart';
 const String _barFile =
     'lib/azyaa_group_a/home/components/bar/universal_app_bar/universal_app_bar_widget.dart';
 
+const String _searchFile =
+    'lib/azyaa_group_a/home/main/home_search/home_search_widget.dart';
+
 void main() {
   final source = File(_barFile).readAsStringSync();
 
@@ -30,5 +33,26 @@ void main() {
     // ...and it is this icon's own handler, not a later button's.
     expect(source.substring(icon, next).contains('FlutterFlowIconButton('),
         isFalse);
+  });
+
+  test('the search icon is shown to signed-in users only', () {
+    // The search page needs a sign-in, so a guest tapping the icon was
+    // thrown to the entry screen.
+    final icon = source.indexOf('FFIcons.ksearch');
+    final guard = source.lastIndexOf('if (', icon);
+    final condition = source.substring(guard, source.indexOf('\n', guard));
+    expect(condition.contains('loggedIn'), isTrue);
+    expect(condition.contains('widget.searchIconStatus == true'), isTrue);
+  });
+
+  test('the search page\'s back chevron returns to the page it came from', () {
+    final search = File(_searchFile).readAsStringSync();
+    final chevron = search.indexOf('Icons.chevron_left');
+    expect(chevron, greaterThan(0));
+    final handler = search.substring(chevron, search.indexOf('Expanded(', chevron));
+    final pop = handler.indexOf('context.canPop()');
+    expect(pop, greaterThan(0));
+    // Home stays the fallback when there is nothing to go back to.
+    expect(handler.indexOf('HomeWidget.routeName'), greaterThan(pop));
   });
 }
