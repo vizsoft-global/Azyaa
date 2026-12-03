@@ -351,9 +351,9 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
                             // and not login-gated -- a shopper who is signed out
                             // still needs to know the item cannot be bought.
                             if (columnInventoryRecord.stock <= 0)
-                              Positioned(
-                                left: 6.0,
-                                bottom: 6.0,
+                              PositionedDirectional(
+                                start: 6.0,
+                                top: 6.0,
                                 child: IgnorePointer(
                                   child: Container(
                                     padding: const EdgeInsetsDirectional

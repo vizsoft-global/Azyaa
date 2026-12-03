@@ -1,4 +1,5 @@
 import '/backend/creator/creator_sales.dart';
+import '/backend/payment/after_capture.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/backend.dart';
@@ -82,6 +83,8 @@ class _PaymentCheckerWidgetState extends State<PaymentCheckerWidget> {
 
                   if ((_model.upaymentApiResult?.succeeded ?? true)) {
                     _model.instantTimer?.cancel();
+                    // after-capture guard: begin
+                    try {
 
                     await _model.presentOrderResult!.reference
                         .update(createOrdersRecordData(
@@ -957,6 +960,14 @@ class _PaymentCheckerWidgetState extends State<PaymentCheckerWidget> {
                       );
                     }
 
+                    } catch (error, stack) {
+                      await recordAfterCaptureFailure(
+                          _model.presentOrderResult?.reference, error, stack);
+                      FFAppState().updatePaymentFlowStruct(
+                        (e) => e..paymentProcessesStatus = 'DONE',
+                      );
+                    }
+                    // after-capture guard: end
                     context.goNamed(
                       SuccessWidget.routeName,
                       extra: <String, dynamic>{
@@ -1006,6 +1017,8 @@ class _PaymentCheckerWidgetState extends State<PaymentCheckerWidget> {
 
                     if ((_model.tappaymentApiResult?.succeeded ?? true)) {
                       _model.instantTimer?.cancel();
+                      // after-capture guard: begin
+                      try {
 
                       await _model.presentOrderResult!.reference
                           .update(createOrdersRecordData(
@@ -1906,6 +1919,14 @@ class _PaymentCheckerWidgetState extends State<PaymentCheckerWidget> {
                         );
                       }
 
+                      } catch (error, stack) {
+                        await recordAfterCaptureFailure(
+                            _model.presentOrderResult?.reference, error, stack);
+                        FFAppState().updatePaymentFlowStruct(
+                          (e) => e..paymentProcessesStatus = 'DONE',
+                        );
+                      }
+                      // after-capture guard: end
                       context.goNamed(
                         SuccessWidget.routeName,
                         extra: <String, dynamic>{
@@ -1950,6 +1971,8 @@ class _PaymentCheckerWidgetState extends State<PaymentCheckerWidget> {
                     if ((_model.myfatoorahpaymentApiResult?.succeeded ??
                         true)) {
                       _model.instantTimer?.cancel();
+                      // after-capture guard: begin
+                      try {
 
                       await _model.presentOrderResult!.reference
                           .update(createOrdersRecordData(
@@ -2857,6 +2880,14 @@ class _PaymentCheckerWidgetState extends State<PaymentCheckerWidget> {
                         );
                       }
 
+                      } catch (error, stack) {
+                        await recordAfterCaptureFailure(
+                            _model.presentOrderResult?.reference, error, stack);
+                        FFAppState().updatePaymentFlowStruct(
+                          (e) => e..paymentProcessesStatus = 'DONE',
+                        );
+                      }
+                      // after-capture guard: end
                       context.goNamed(
                         SuccessWidget.routeName,
                         extra: <String, dynamic>{

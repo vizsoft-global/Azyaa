@@ -1,3 +1,4 @@
+import '/backend/forms/form_rules.dart';
 import '/azyaa_group_a/customer/zone/user_initial/user_initial_widget.dart';
 import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -224,6 +225,10 @@ class CreatorFormModel extends FlutterFlowModel<CreatorFormWidget> {
         _fullnameFieldTextControllerValidator;
     emailTextControllerValidator = _emailTextControllerValidator;
     phonenumberTextControllerValidator = _phonenumberTextControllerValidator;
+    locationFieldTextControllerValidator = (context, val) => requiredText(
+        val,
+        FFLocalizations.of(context)
+            .getText('l45a7krt' /* Please enter location / city  */));
     experienceFieldTextControllerValidator =
         _experienceFieldTextControllerValidator;
     preferredPromotionStyleFieldTextControllerValidator =

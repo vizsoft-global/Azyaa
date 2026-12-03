@@ -7673,7 +7673,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
     },
     '1lgpem6p': {
       'en': 'Cm',
-      'ar': 'قدم',
+      'ar': 'سم',
     },
     '4ko7t435': {
       'en': 'Cm',

@@ -1,3 +1,4 @@
+import '/backend/forms/form_rules.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/azyaa_group_a/customer/zone/user_initial/user_initial_widget.dart';
 import '/backend/backend.dart';
@@ -66,8 +67,9 @@ class _CreatorFormWidgetState extends State<CreatorFormWidget> {
 
     _model.alternativephonenumberTextController ??= TextEditingController(
         text: loggedIn
-            ? currentUserDocument?.creatorRequests.formData.alternativePhone
-            : ' ');
+            ? cleanStoredPhone(currentUserDocument
+                ?.creatorRequests.formData.alternativePhone)
+            : '');
     _model.alternativephonenumberFocusNode ??= FocusNode();
 
     _model.aboutYourselfFieldTextController ??= TextEditingController(
@@ -3086,6 +3088,14 @@ class _CreatorFormWidgetState extends State<CreatorFormWidget> {
                                                       .map((e) =>
                                                           e.categoryInfo.name)
                                                       .toList(),
+                                              optionLabels: primaryContentNicheContainerCategoryRecordList
+                                                  .map((e) => categoryOptionLabel(
+                                                        arabic: FFLocalizations.of(context).languageCode == 'ar',
+                                                        name: e.categoryInfo.name,
+                                                        translatedAr: e.categoryInfoTranslate.name.ar,
+                                                        customAr: e.categoryInfoCustomTranslate.name.ar,
+                                                      ))
+                                                  .toList(),
                                               width: double.infinity,
                                               height: 50.0,
                                               maxHeight: 250.0,
@@ -5628,7 +5638,7 @@ class _CreatorFormWidgetState extends State<CreatorFormWidget> {
                                               .alternativeEmailTextController
                                               .text,
                                           alternativePhone:
-                                              '${functions.getDailCode(_model.countryListValue)}${_model.alternativephonenumberTextController.text}',
+                                              joinDialCode(functions.getDailCode(_model.countryListValue), _model.alternativephonenumberTextController.text),
                                           phone: _model
                                               .phonenumberReadOnlyTextController
                                               .text,
