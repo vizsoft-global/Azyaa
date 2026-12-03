@@ -1,3 +1,4 @@
+import '/backend/forms/form_rules.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/azyaa_group_a/customer/zone/user_initial/user_initial_widget.dart';
 import '/backend/backend.dart';
@@ -57,9 +58,9 @@ class _DesignerFormWidgetState extends State<DesignerFormWidget> {
 
     _model.phonenumberTextController2 ??= TextEditingController(
         text: loggedIn
-            ? currentUserDocument
-                ?.designerMainInfo.designerInfo.alternativePhone
-            : ' ');
+            ? cleanStoredPhone(currentUserDocument
+                ?.designerMainInfo.designerInfo.alternativePhone)
+            : '');
     _model.phonenumberFocusNode2 ??= FocusNode();
 
     _model.portfolioWebsiteLinkFielsTextController ??= TextEditingController();
@@ -2432,6 +2433,14 @@ class _DesignerFormWidgetState extends State<DesignerFormWidget> {
                                                               .categoryInfo
                                                               .name)
                                                           .toList(),
+                                                  optionLabels: designStyleContainerCategoryRecordList
+                                                  .map((e) => categoryOptionLabel(
+                                                        arabic: FFLocalizations.of(context).languageCode == 'ar',
+                                                        name: e.categoryInfo.name,
+                                                        translatedAr: e.categoryInfoTranslate.name.ar,
+                                                        customAr: e.categoryInfoCustomTranslate.name.ar,
+                                                      ))
+                                                  .toList(),
                                                   width: double.infinity,
                                                   height: 50.0,
                                                   maxHeight: 250.0,
@@ -3499,7 +3508,7 @@ class _DesignerFormWidgetState extends State<DesignerFormWidget> {
                                                 .alternativeEmailTextController
                                                 .text,
                                             alternativePhone:
-                                                '${functions.getDailCode(_model.countryListValue)}${_model.phonenumberTextController2.text}',
+                                                joinDialCode(functions.getDailCode(_model.countryListValue), _model.phonenumberTextController2.text),
                                             brandPhoto: _model
                                                 .uploadedFileUrl_uploadDataWif,
                                             location: _model

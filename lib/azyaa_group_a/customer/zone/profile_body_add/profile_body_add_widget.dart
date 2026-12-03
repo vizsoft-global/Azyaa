@@ -586,6 +586,11 @@ class _ProfileBodyAddWidgetState extends State<ProfileBodyAddWidget> {
                                                                   context)
                                                               .getText(
                                                             '5ccfh2b9' /* Cm */,
+                                                          ),
+                                                          FFLocalizations.of(
+                                                                  context)
+                                                              .getText(
+                                                            '4dlwsq5o' /* Inch */,
                                                           )
                                                         ],
                                                         onChanged: (val) =>
@@ -1164,6 +1169,11 @@ class _ProfileBodyAddWidgetState extends State<ProfileBodyAddWidget> {
                                                                   context)
                                                               .getText(
                                                             'skqg9bw5' /* Cm */,
+                                                          ),
+                                                          FFLocalizations.of(
+                                                                  context)
+                                                              .getText(
+                                                            '4dlwsq5o' /* Inch */,
                                                           )
                                                         ],
                                                         onChanged: (val) =>
