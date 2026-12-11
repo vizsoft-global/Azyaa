@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '/backend/ui_words/ui_words.dart';
+
 const _kLocaleStorageKey = '__locale_key__';
 
 class FFLocalizations {
@@ -36,7 +38,11 @@ class FFLocalizations {
 
   String getText(String key) {
     final texts = kTranslationsMap[key] ?? {};
-    return _orEnglish(texts[locale.toString()], texts['en']);
+    // A word the office rewrote on the admin panel wins over the built-in one,
+    // and its English is also the fallback when there is no text in Arabic.
+    final english = UiWords.text(key, 'en') ?? texts['en'];
+    final own = UiWords.text(key, locale.toString());
+    return _orEnglish(own ?? texts[locale.toString()], english);
   }
 
   String getVariableText({
