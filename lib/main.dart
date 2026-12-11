@@ -2,6 +2,7 @@ import '/custom_code/actions/index.dart' as actions;
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '/backend/ui_words/ui_words.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -90,6 +91,8 @@ void main() async {
   // End initial custom actions code
 
   await FFLocalizations.initialize();
+  // Words rewritten on the admin panel (Translations > App words).
+  await UiWords.start();
 
   final appState = FFAppState(); // Initialize FFAppState
   await appState.initializePersistedState();
